@@ -29,7 +29,7 @@ All env flows through `src/lib/env.ts`. Never read `process.env` elsewhere. A ne
 - There is one instance, `knowledge` in `src/mastra/lib/knowledge.ts`, registered as `knowledge: { main }`. Agents attach it with `knowledge: 'main'`, never on `Memory` (that option was removed in core 1.82 and throws).
 - A run must hold at least one scope that matches a declared scope type, or Knowledge throws. Agents always pass `scopes: [knowledgeOrgScope]`; the memory thread and resource add `thread:` and `resource:`.
 - Host code writes with `upsertPage` / `removePage` / `addNote`. The `scope#path` is a page's identity, so sync jobs must derive paths deterministically from the source.
-- Knowledge is experimental. Keep every `@mastra/*` version pinned exactly, bump them together, and run `typecheck`, `build` and the AIMock eval after a bump.
+- Knowledge is experimental. Keep every `@mastra/*` version pinned exactly, bump them together, and run `typecheck`, `build` and the AIMock eval after a bump. A bump that changes the vector index format (as 1.90 did) needs `npm run knowledge:reembed` on existing databases; say so in the PR.
 
 ## Agent Conventions
 
@@ -51,6 +51,7 @@ All env flows through `src/lib/env.ts`. Never read `process.env` elsewhere. A ne
 ```bash
 npm run dev               # Studio at localhost:4111 (long-running)
 npm run knowledge:sync    # mirror ./knowledge into the org scope
+npm run knowledge:reembed # re-embed all pages after a core upgrade past 1.90 or an embedder change
 npm run typecheck         # covers src/ and scripts/
 npm run build             # mastra build
 npm run eval              # exits 0 on pass; USE_AIMOCK=true with AIMock running = free
