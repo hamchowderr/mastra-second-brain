@@ -109,6 +109,7 @@ To pull from another app, copy `scripts/knowledge-sync.ts`: read each document f
 |---|---|
 | `npm run dev` | Studio and the API on :4111 (long-running) |
 | `npm run knowledge:sync [folder]` | Mirror a markdown folder into the org scope |
+| `npm run knowledge:reembed` | Re-embed every page and note (after an upgrade past core 1.90 or an embedder change) |
 | `npm run eval` | Eval gate; exits 1 on any failure |
 | `npm run typecheck` | `tsc --noEmit` over `src/` and `scripts/` |
 | `npm run build` | `mastra build` into `.mastra/output` |
@@ -138,7 +139,11 @@ With `MASTRA_JWT_SECRET` set, every route needs a Bearer JWT. `src/mastra/lib/au
 
 ### Switch the model or embedder
 
-Set `MODEL` to any model-router string. Set `EMBEDDING_MODEL` to a hosted embedder for serverless or edge deploys, where fastembed's native runtime can't load. Changing the embedder changes the vector dimension, so start from a fresh database or re-sync.
+Set `MODEL` to any model-router string. Set `EMBEDDING_MODEL` to a hosted embedder for serverless or edge deploys, where fastembed's native runtime can't load. Changing the embedder changes the vector dimension: stop the server and run `npm run knowledge:reembed` so semantic search uses the new model.
+
+### Upgrading an existing database
+
+`@mastra/core` 1.90 made Knowledge's semantic search check page and note revisions, so vectors written by an older version are ignored and search falls back to keyword-only matching, with a warning. After upgrading a deployment that already has pages, stop the server and run `npm run knowledge:reembed` once. A fresh database doesn't need it.
 
 ### For AI coding agents
 
